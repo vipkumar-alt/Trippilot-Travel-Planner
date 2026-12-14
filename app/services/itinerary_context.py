@@ -49,15 +49,20 @@ class ItineraryContextService:
             places_limit=10,
         )
 
-        import asyncio
-        main_task = self._travel_service.create_plan(travel_request)
-        hotel_task = self._travel_service.fetch_places(hotel_request)
-        food_task = self._travel_service.fetch_places(food_request)
+        try:
+            result = await self._travel_service.create_plan(travel_request)
+        except Exception:
+            result = None
 
-        results = await asyncio.gather(main_task, hotel_task, food_task, return_exceptions=True)
-        result = results[0] if not isinstance(results[0], Exception) else None
-        hotel_result = results[1] if not isinstance(results[1], Exception) else None
-        food_result = results[2] if not isinstance(results[2], Exception) else None
+        try:
+            hotel_result = await self._travel_service.fetch_places(hotel_request)
+        except Exception:
+            hotel_result = None
+
+        try:
+            food_result = await self._travel_service.fetch_places(food_request)
+        except Exception:
+            food_result = None
 
         places: list[ContextPlace] = []
         seen: set[str] = set()

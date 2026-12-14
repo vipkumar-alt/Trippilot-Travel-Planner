@@ -45,8 +45,6 @@ class TravelPlanRequest(BaseModel):
     def validate_dates(self) -> "TravelPlanRequest":
         if self.end_date and not self.start_date:
             raise ValueError("start_date is required when end_date is provided")
-        if self.start_date and self.end_date and self.end_date < self.start_date:
-            raise ValueError("end_date must be on or after start_date")
         return self
 
     @property
