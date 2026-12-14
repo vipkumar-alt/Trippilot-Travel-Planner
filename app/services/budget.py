@@ -9,7 +9,8 @@ class BudgetService:
     def estimate(self, request: ItineraryRequest) -> BudgetEstimate:
         if request.budget is None:
             return BudgetEstimate(limitations=["No total budget was supplied; cost fit cannot be assessed."])
-        per_day = (request.budget / request.number_of_days).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+        trip_days = (request.end_date - request.start_date).days
+        per_day = (request.budget / trip_days).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
         per_person = (request.budget / request.travelers).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
 
         # Illustrative planning allocation benchmarks (40% accommodation, 25% food, 15% transport, 10% activities, 10% contingency)
